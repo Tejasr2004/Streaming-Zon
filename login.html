@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In - Zon</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="auth-container">
+        <!-- Logo -->
+        <a href="index.html"
+            style="font-size: 40px; font-weight: 800; letter-spacing: -0.05em; color: #fff; margin-bottom: 40px; text-decoration: none;">zon</a>
+
+        <div class="apple-auth-box">
+            <div class="auth-header">
+                <h1 class="auth-title">Sign In</h1>
+                <p class="auth-subtitle">Use your Zon ID to sign in.</p>
+            </div>
+
+            <!-- Toggle Forms Script -->
+            <script>
+                function toggleAuth(mode) {
+                    document.getElementById('login-form').style.display = mode === 'login' ? 'flex' : 'none';
+                    document.getElementById('register-form').style.display = mode === 'register' ? 'flex' : 'none';
+
+                    document.getElementById('auth-title').innerText = mode === 'login' ? 'Sign In' : 'Create ID';
+                    document.getElementById('auth-subtitle').innerText = mode === 'login' ? 'Use your Zon ID to sign in.' : 'One account for everything Zon.';
+                }
+            </script>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form"
+                onsubmit="event.preventDefault(); login(this.email.value, this.password.value);">
+                <div class="apple-input-group">
+                    <input type="email" name="email" class="apple-input" placeholder="Email or Phone Number" required>
+                </div>
+                <div class="apple-input-group">
+                    <input type="password" name="password" class="apple-input" placeholder="Password" required>
+                </div>
+                <button type="submit" class="apple-btn">Continue</button>
+
+                <div class="auth-footer">
+                    Don't have a Zon ID? <span class="auth-link" onclick="toggleAuth('register')">Create one now</span>.
+                </div>
+            </form>
+
+            <!-- Register Form (Hidden by default) -->
+            <form id="register-form" class="auth-form" style="display: none;"
+                onsubmit="event.preventDefault(); register(this.username.value, this.email.value, this.password.value);">
+                <div class="apple-input-group">
+                    <input type="text" name="username" class="apple-input" placeholder="First Name & Last Name"
+                        required>
+                </div>
+                <div class="apple-input-group">
+                    <input type="email" name="email" class="apple-input" placeholder="name@example.com" required>
+                </div>
+                <div class="apple-input-group">
+                    <input type="password" name="password" class="apple-input" placeholder="Password" required>
+                </div>
+                <button type="submit" class="apple-btn">Create Zon ID</button>
+
+                <div class="auth-footer">
+                    Already have an ID? <span class="auth-link" onclick="toggleAuth('login')">Sign In</span>.
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

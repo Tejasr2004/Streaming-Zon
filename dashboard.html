@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zon | Stream Everywhere</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Animated Grid Background -->
+    <div class="grid-bg"></div>
+    <div
+        style="position: fixed; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(20,20,30,0.4), #000); z-index: -1;">
+    </div>
+
+    <script src="app.js"></script>
+    <script>checkAuth();</script>
+
+    <header class="scrolled">
+        <div class="nav-left">
+            <a href="index.html"
+                style="font-size: 24px; font-weight: 800; letter-spacing: -0.05em; color: #00A8E1;">zon</a>
+            <span class="mono" style="margin-left: 20px;">BROWSE</span>
+            <span class="mono" style="margin-left: 10px;">MOVIES</span>
+            <span class="mono" style="margin-left: 10px;">TV</span>
+        </div>
+
+        <div class="nav-right">
+            <span class="mono">MY STUFF</span>
+            <button onclick="logout()"
+                style="background:none; border:none; cursor:pointer; text-transform:uppercase; font-size:12px; font-weight:700; color:white; margin-left: 20px;">Sign
+                Out</button>
+        </div>
+    </header>
+
+    <div class="dashboard-container">
+        <div class="grid-controls" style="border-bottom: none;">
+            <h2 style="font-size: 20px; font-weight: 700; text-transform: none;">Continue Watching</h2>
+            <button onclick="document.getElementById('modal').style.display='flex'" class="glass-btn"
+                style="width: auto; padding: 12px 24px; font-size: 12px;">
+                + Add Title
+            </button>
+        </div>
+
+        <!-- Zon Grid Layout -->
+        <div id="zon-grid" class="dashboard-shelves">
+            <!-- Shelves injected here -->
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal-overlay">
+        <div class="glass-panel" style="max-width: 600px; background: rgba(0,0,0,0.8);">
+            <button class="close-modal" onclick="document.getElementById('modal').style.display='none'"
+                style="color:white;">&times;</button>
+            <h2 style="margin-bottom: 24px; color: white;">Add Title to Library</h2>
+
+            <form
+                onsubmit="event.preventDefault(); addMovie(this.title.value, this.genre.value, this.year.value, this.rating.value, this.status.value); document.getElementById('modal').style.display='none'; this.reset();">
+
+                <div class="form-group">
+                    <label class="form-label" style="color: #00A8E1;">Title</label>
+                    <input type="text" name="title" class="glass-input" required placeholder="Ex: Interstellar">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" style="color: #999;">Genre</label>
+                        <select name="genre" class="glass-input" style="appearance: none;">
+                            <option value="SCI-FI">Sci-Fi</option>
+                            <option value="ACTION">Action</option>
+                            <option value="DRAMA">Drama</option>
+                            <option value="FANTASY">Fantasy</option>
+                            <option value="THRILLER">Thriller</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="color: #999;">Year</label>
+                        <input type="number" name="year" class="glass-input" placeholder="2024">
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                    <div class="form-group">
+                        <label class="form-label" style="color: #999;">Rating</label>
+                        <select name="rating" class="glass-input" style="appearance: none;">
+                            <option value="PG-13">PG-13</option>
+                            <option value="R">R</option>
+                            <option value="TV-MA">TV-MA</option>
+                            <option value="G">G</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="color: #999;">Status</label>
+                        <select name="status" class="glass-input" style="appearance: none;">
+                            <option value="WATCHLIST">Watchlist</option>
+                            <option value="WATCHING">Watching</option>
+                            <option value="WATCHED">Watched</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="text-align: right; margin-top: 24px;">
+                    <button type="submit" class="glass-btn" style="background: #00A8E1; border: none; color: white;">Add
+                        to Library</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        fetchZonItems();
+    </script>
+</body>
+
+</html>
