@@ -1,15 +1,19 @@
 // Standalone Logic (LocalStorage)
 
 // Helper: Seed Data if empty
+// Helper: Seed Data if empty
 if (!localStorage.getItem('users')) {
-    const adminUser = {
-        id: 'u_' + Date.now(),
-        username: 'admin',
-        email: 'admin@archive.com',
-        password: 'admin'
-    };
-    localStorage.setItem('users', JSON.stringify([adminUser]));
-    console.log('System initialized with default user: admin / admin');
+    localStorage.setItem('users', JSON.stringify([]));
+}
+
+// Security Helper
+async function hashPassword(password) {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hash))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
 }
 
 if (!localStorage.getItem('vault_data')) {
@@ -17,13 +21,17 @@ if (!localStorage.getItem('vault_data')) {
 }
 
 // Auth Functions
-function login(email, password) {
+async function login(email, password) {
     try {
         const users = JSON.parse(localStorage.getItem('users') || '[]');
-        const user = users.find(u => u.email === email && u.password === password);
+        const passwordHash = await hashPassword(password);
+        
+        const user = users.find(u => u.email === email && u.password === passwordHash);
 
         if (!user) throw new Error('INVALID_CREDENTIALS');
 
+        // Store minimal user info, usually we wouldn't store the hash in the session, 
+        // but for this client-side demo we just store the user object.
         localStorage.setItem('currentUser', JSON.stringify(user));
         window.location.href = 'dashboard.html';
     } catch (err) {
@@ -31,7 +39,7 @@ function login(email, password) {
     }
 }
 
-function register(username, email, password) {
+async function register(username, email, password) {
     try {
         const users = JSON.parse(localStorage.getItem('users') || '[]');
 
@@ -39,11 +47,13 @@ function register(username, email, password) {
             throw new Error('EMAIL_ALREADY_REGISTERED');
         }
 
+        const passwordHash = await hashPassword(password);
+
         const newUser = {
             id: 'u_' + Date.now(),
             username,
             email,
-            password
+            password: passwordHash
         };
 
         users.push(newUser);
