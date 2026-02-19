@@ -52,63 +52,106 @@
 
     <!-- Modal -->
     <div id="modal" class="modal-overlay">
-        <div class="glass-panel" style="max-width: 600px; background: rgba(0,0,0,0.8);">
-            <button class="close-modal" onclick="document.getElementById('modal').style.display='none'"
-                style="color:white;">&times;</button>
-            <h2 style="margin-bottom: 24px; color: white;">Add Title to Library</h2>
+        <div class="glass-panel"
+            style="max-width: 700px; width: 90%; background: rgba(28, 28, 30, 0.95); max-height: 80vh; display: flex; flex-direction: column;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: white; margin: 0;">Add Title</h2>
+                <button class="close-modal" onclick="closeModal()" style="position: static;">&times;</button>
+            </div>
 
-            <form
-                onsubmit="event.preventDefault(); addMovie(this.title.value, this.genre.value, this.year.value, this.rating.value, this.status.value); document.getElementById('modal').style.display='none'; this.reset();">
+            <!-- Search Input -->
+            <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+                <input type="text" id="omdb-search" class="glass-input" placeholder="Search movies (e.g. Inception)..."
+                    onkeypress="if(event.key === 'Enter') performSearch()">
+                <button onclick="performSearch()" class="glass-btn"
+                    style="background: #0071e3; color: white; border:none;">Search</button>
+            </div>
 
-                <div class="form-group">
-                    <label class="form-label" style="color: #00A8E1;">Title</label>
-                    <input type="text" name="title" class="glass-input" required placeholder="Ex: Interstellar">
+            <!-- Results Area -->
+            <div id="search-results" style="flex: 1; overflow-y: auto; padding-right: 10px; min-height: 200px;">
+                <div style="text-align: center; color: #666; margin-top: 40px;">
+                    Search for movies to add to your library.
                 </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                    <div class="form-group">
-                        <label class="form-label" style="color: #999;">Genre</label>
-                        <select name="genre" class="glass-input" style="appearance: none;">
-                            <option value="SCI-FI">Sci-Fi</option>
-                            <option value="ACTION">Action</option>
-                            <option value="DRAMA">Drama</option>
-                            <option value="FANTASY">Fantasy</option>
-                            <option value="THRILLER">Thriller</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" style="color: #999;">Year</label>
-                        <input type="number" name="year" class="glass-input" placeholder="2024">
-                    </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                    <div class="form-group">
-                        <label class="form-label" style="color: #999;">Rating</label>
-                        <select name="rating" class="glass-input" style="appearance: none;">
-                            <option value="PG-13">PG-13</option>
-                            <option value="R">R</option>
-                            <option value="TV-MA">TV-MA</option>
-                            <option value="G">G</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" style="color: #999;">Status</label>
-                        <select name="status" class="glass-input" style="appearance: none;">
-                            <option value="WATCHLIST">Watchlist</option>
-                            <option value="WATCHING">Watching</option>
-                            <option value="WATCHED">Watched</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div style="text-align: right; margin-top: 24px;">
-                    <button type="submit" class="glass-btn" style="background: #00A8E1; border: none; color: white;">Add
-                        to Library</button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
+
+    <script>
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            document.getElementById('omdb-search').value = '';
+            document.getElementById('search-results').innerHTML = '<div style="text-align: center; color: #666; margin-top: 40px;">Search for movies to add to your library.</div>';
+        }
+
+        async function performSearch() {
+            try {
+                const query = document.getElementById('omdb-search').value;
+                if (!query) {
+                    alert('Please enter a search term');
+                    return;
+                }
+
+                const resultsContainer = document.getElementById('search-results');
+                resultsContainer.innerHTML = '<div style="text-align: center; color: #999;">Searching...</div>';
+
+                if (typeof searchOMDb !== 'function') {
+                    alert('Error: searchOMDb function not found. app.js might not be loaded.');
+                    return;
+                }
+
+                const results = await searchOMDb(query);
+
+                if (!results || results.length === 0) {
+                    resultsContainer.innerHTML = '<div style="text-align: center; color: #999;">No results found.</div>';
+                    return;
+                }
+
+                resultsContainer.innerHTML = '';
+
+                // Grid for results
+                const grid = document.createElement('div');
+                grid.style.display = 'grid';
+                grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(140px, 1fr))';
+                grid.style.gap = '16px';
+
+                results.forEach(movie => {
+                    if (movie.Poster === 'N/A') return;
+
+                    const card = document.createElement('div');
+                    card.style.cursor = 'pointer';
+                    card.style.background = '#000';
+                    card.style.borderRadius = '12px';
+                    card.style.overflow = 'hidden';
+                    card.style.transition = 'transform 0.2s';
+                    card.title = movie.Title;
+
+                    card.innerHTML = `
+                    <div style="aspect-ratio: 2/3;">
+                        <img src="${movie.Poster}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                `;
+
+                    card.onclick = async () => {
+                        const status = 'WATCHLIST'; // Default status
+                        if (confirm(`Add "${movie.Title}" to your library?`)) {
+                            const success = await addMovieFromOMDb(movie.imdbID, status);
+                            if (success) closeModal();
+                        }
+                    };
+
+                    card.onmouseover = () => card.style.transform = 'scale(1.05)';
+                    card.onmouseout = () => card.style.transform = 'scale(1)';
+
+                    grid.appendChild(card);
+                });
+
+                resultsContainer.appendChild(grid);
+            } catch (err) {
+                console.error(err);
+                alert('Search Error: ' + err.message);
+            }
+        }
+    </script>
 
     <script>
         fetchZonItems();

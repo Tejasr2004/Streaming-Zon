@@ -25,7 +25,7 @@ async function login(email, password) {
     try {
         const users = JSON.parse(localStorage.getItem('users') || '[]');
         const passwordHash = await hashPassword(password);
-        
+
         const user = users.find(u => u.email === email && u.password === passwordHash);
 
         if (!user) throw new Error('INVALID_CREDENTIALS');
@@ -130,6 +130,72 @@ function fetchZonItems() {
     }
 }
 
+// OMDb Integration
+// OMDb Integration (Standalone Web Version)
+const OMDB_API_KEY = 'c8517779'; // Exposed for client-side demo
+
+async function searchOMDb(query) {
+    try {
+        const response = await fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(query)}`);
+        const data = await response.json();
+        if (data.Error) throw new Error(data.Error);
+        return data.Search || [];
+    } catch (err) {
+        console.error('Search failed:', err);
+        alert('Search failed: ' + err.message);
+        return [];
+    }
+}
+
+async function getOMDbDetails(imdbID) {
+    try {
+        const response = await fetch(`https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${imdbID}&plot=full`);
+        const data = await response.json();
+        return data;
+    } catch (err) {
+        console.error('Details failed:', err);
+        return null;
+    }
+}
+
+async function addMovieFromOMDb(imdbID, status) {
+    try {
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) return;
+
+        const details = await getOMDbDetails(imdbID);
+        if (!details) throw new Error('Could not fetch movie details');
+
+        const allItems = JSON.parse(localStorage.getItem('zon_library_v3') || '[]');
+
+        // Transform OMDb data to Zon format
+        const newItem = {
+            _id: 'z_' + Date.now(),
+            userId: currentUser.id,
+            title: details.Title.toUpperCase(),
+            genre: details.Genre ? details.Genre.split(',')[0].trim().toUpperCase() : 'UNKNOWN',
+            year: details.Year,
+            rating: details.Rated === 'N/A' ? 'UNRATED' : details.Rated,
+            duration: details.Runtime,
+            description: details.Plot,
+            image: details.Poster !== 'N/A' ? details.Poster : '',
+            status: status.toUpperCase(),
+            createdAt: new Date().toISOString()
+        };
+
+        allItems.unshift(newItem);
+        localStorage.setItem('zon_library_v3', JSON.stringify(allItems));
+
+        fetchZonItems();
+        return true;
+    } catch (err) {
+        console.error(err);
+        alert('Failed to add movie: ' + err.message);
+        return false;
+    }
+}
+
+// Keeping original addMovie for manual fallback if needed, but we will focus on OMDb
 function addMovie(title, genre, year, rating, status) {
     try {
         const currentUser = JSON.parse(localStorage.getItem('currentUser'));

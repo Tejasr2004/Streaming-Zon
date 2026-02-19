@@ -48,6 +48,11 @@ header {
     padding: 0 4%;
     z-index: 1000;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background 0.3s;
+}
+
+.scrolled {
+    background: rgba(0, 0, 0, 0.9);
 }
 
 .logo-text {
@@ -78,23 +83,33 @@ header {
     position: relative;
     z-index: 10;
     text-align: center;
+    animation: fadeUp 1s ease-out;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .hero h1 {
-    font-size: 3.5rem;
+    font-size: 4rem;
     font-weight: 700;
     line-height: 1.1;
     margin-bottom: 16px;
     text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     color: #fff;
+    letter-spacing: -0.02em;
 }
 
 .hero p {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     color: rgba(255, 255, 255, 0.9);
-    margin-bottom: 24px;
+    margin-bottom: 32px;
     line-height: 1.5;
     text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 /* Buttons */
@@ -102,26 +117,32 @@ header {
     background-color: #fff;
     color: #000;
     border: none;
-    padding: 12px 28px;
+    padding: 14px 32px;
     border-radius: 40px;
-    font-size: 15px;
+    font-size: 17px;
     font-weight: 600;
     cursor: pointer;
-    transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.2s;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .glass-btn:hover {
     transform: scale(1.05);
+    box-shadow: 0 8px 20px rgba(255,255,255,0.2);
 }
 
 .glass-btn.secondary {
-    background-color: rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.15);
     color: #fff;
     backdrop-filter: blur(10px);
+}
+
+.glass-btn.secondary:hover {
+    background-color: rgba(255, 255, 255, 0.25);
 }
 
 /* Auth Pages (Apple ID Style) */
@@ -234,13 +255,14 @@ header {
 }
 
 .shelf-title {
-    font-size: 26px;
+    font-size: 24px;
     /* Larger title */
     font-weight: 700;
-    margin-bottom: 20px;
-    margin-top: 64px;
+    margin-bottom: 16px;
+    margin-top: 50px;
     color: #f5f5f7;
     letter-spacing: 0.01em;
+    opacity: 0.9;
 }
 
 .shelf {
@@ -248,27 +270,34 @@ header {
     overflow-x: auto;
     overflow-y: hidden;
     gap: 24px;
-    padding: 10px 0 70px 0;
+    padding: 20px 0 60px 0; /* Extra bottom padding for hover scaling */
     scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
+    margin-left: -20px;
+    padding-left: 20px; /* Mask fix */
 }
 
 .movie-card {
     flex: 0 0 auto;
-    width: 240px;
+    width: 220px;
     /* Reduced width for Portrait */
     cursor: pointer;
-    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+    transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s;
     position: relative;
+}
+
+/* Fade out siblings on hover (Apple TV effect) */
+.shelf:hover .movie-card:not(:hover) {
+    opacity: 0.6;
 }
 
 .movie-poster {
     aspect-ratio: 2/3;
     /* Portrait Mode */
-    border-radius: 16px;
+    border-radius: 12px;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     transition: box-shadow 0.4s;
     background-color: #1c1c1e;
 }
@@ -280,19 +309,20 @@ header {
 }
 
 .movie-card:hover {
-    transform: scale(1.1);
+    transform: scale(1.08);
     /* Significant Zoom */
     z-index: 10;
+    opacity: 1 !important;
 }
 
 .movie-card:hover .movie-poster {
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
 }
 
 .poster-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.2));
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent 40%);
     /* Darker bottom for text */
     opacity: 0;
     transition: opacity 0.3s;
@@ -311,18 +341,19 @@ header {
 }
 
 .play-icon {
-    width: 50px;
-    height: 50px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.95);
     color: #000;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 18px;
     margin-bottom: 12px;
-    transform: translateY(20px);
+    transform: translateY(10px);
     transition: transform 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
 }
 
 .movie-card:hover .play-icon {
@@ -330,26 +361,12 @@ header {
 }
 
 .movie-desc {
-    font-size: 11px;
-    color: #ddd;
-    line-height: 1.4;
-    margin-bottom: 10px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    transform: translateY(20px);
-    transition: transform 0.3s 0.1s;
-    /* Slight delay */
-}
-
-.movie-card:hover .movie-desc {
-    transform: translateY(0);
+    display: none; /* Hide desc in list view for cleaner look */
 }
 
 .movie-info {
-    margin-top: 12px;
-    opacity: 0.8;
+    margin-top: 14px;
+    opacity: 0.7;
     transition: opacity 0.3s;
     text-align: center;
 }
@@ -359,7 +376,7 @@ header {
 }
 
 .movie-title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: var(--text-primary);
     white-space: nowrap;
@@ -380,15 +397,16 @@ header {
 .meta-rating {
     border: 1px solid rgba(255, 255, 255, 0.3);
     padding: 1px 4px;
-    border-radius: 4px;
+    border-radius: 3px;
     font-size: 10px;
+    font-weight: 500;
 }
 
 .delete-btn {
     position: absolute;
     top: 8px;
     right: 8px;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(255, 0, 0, 0.8);
     color: #fff;
     border: none;
     border-radius: 50%;
@@ -399,14 +417,20 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.movie-card:hover .delete-btn {
+    opacity: 1;
 }
 
 /* Premium Glass Panel (Modal) */
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(20px);
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
     display: none;
     align-items: center;
     justify-content: center;
@@ -418,9 +442,10 @@ header {
     background: rgba(30, 30, 32, 0.85);
     /* Deep translucent grey */
     backdrop-filter: blur(40px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 28px;
-    padding: 48px;
+    -webkit-backdrop-filter: blur(40px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 40px;
     max-width: 640px;
     width: 90%;
     box-shadow: 0 40px 100px rgba(0, 0, 0, 0.8);
@@ -455,13 +480,13 @@ header {
     position: absolute;
     top: 24px;
     right: 24px;
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(118, 118, 128, 0.24);
     border: none;
     color: #86868b;
-    width: 36px;
-    height: 36px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    font-size: 22px;
+    font-size: 20px;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -470,7 +495,7 @@ header {
 }
 
 .close-modal:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(118, 118, 128, 0.4);
     color: #fff;
 }
 
@@ -489,26 +514,25 @@ header {
 }
 
 .glass-input {
-    background: rgba(0, 0, 0, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    padding: 18px 20px;
-    border-radius: 14px;
+    background: rgba(118, 118, 128, 0.24);
+    border: none;
+    padding: 16px 20px;
+    border-radius: 12px;
     color: white;
     width: 100%;
-    font-size: 19px;
-    transition: all 0.2s;
+    font-size: 17px;
+    transition: background 0.2s;
 }
 
 .glass-input:focus {
-    background: rgba(0, 0, 0, 0.6);
-    border-color: #0071e3;
+    background: rgba(118, 118, 128, 0.4);
     outline: none;
 }
 
 /* Select dropdown styling */
 select.glass-input {
     appearance: none;
-    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2F000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23FFFFFF%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
     background-repeat: no-repeat;
     background-position: right 16px center;
     background-size: 14px;
@@ -520,4 +544,5 @@ select.glass-input {
     justify-content: space-between;
     align-items: center;
     margin-right: 4%;
+    margin-bottom: 20px;
 }

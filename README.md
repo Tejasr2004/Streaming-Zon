@@ -1,14 +1,14 @@
-# The Archive (Standalone HTML)
-
-**The Archive** is a secure, utilitarian data vault designed with a minimal, industrial aesthetic.
-This version is a **standalone HTML application** that runs directly in your browser without any server backend.
-
-## Quick Start
-1.  Open the project folder.
 2.  Double-click **`index.html`**.
-3.  Login with:
-    - **User**: `admin`
-    - **Password**: `admin`
+## How to Run
+This is a standalone web application.
+
+1. **Open the App**:
+   Double-click `dashboard.html` or `index.html` to open it in your web browser.
+
+## Tech Stack
+- **Frontend**: HTML5, Vanilla JavaScript, CSS3 (Variables, Flexbox/Grid).
+- **External API**: OMDb API (Direct client-side integration).
+- **Data**: LocalStorage (Client-side persistence).
 
 ## Features
 - **No Installation Required**: Just open the HTML file.
